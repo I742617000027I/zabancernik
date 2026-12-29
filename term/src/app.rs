@@ -324,6 +324,8 @@ pub struct App {
     pub drag: Option<Drag>,
     /// Czat na ekranie i jego tekst; potrzebne tylko przy zaznaczaniu.
     pub chat: Rect,
+    /// Szerokość, do której ułożono wiersze wiadomości.
+    pub wide: u16,
     pub lines: Vec<crate::view::CopyLine>,
     /// Zdarzenia odłożone na czas zaznaczania, żeby rozmowa nie uciekała spod myszy.
     held: Vec<Ev>,
@@ -383,6 +385,7 @@ impl App {
             update: None,
             drag: None,
             chat: Rect::ZERO,
+            wide: 0,
             lines: Vec::new(),
             held: Vec::new(),
             copied: 0,
@@ -2145,6 +2148,39 @@ mod tests {
         }
         fn sent(&mut self) -> Vec<String> {
             std::iter::from_fn(|| self.out.try_recv().ok()).collect()
+        }
+    }
+
+    #[test]
+    fn resize_wraps_again() {
+        let mut t = T::logged();
+        t.irc("@msgid=u1 :s 353 Ja = #pancernik :Ola Ela Jan");
+        for i in 0..40 {
+            t.irc(&format!("@msgid=w{i} :Ola PRIVMSG #pancernik :nr{i} {}koniec{i}", "długie słowa ".repeat(14)));
+        }
+        let shown = |t: &mut T, w: u16| {
+            t.term.backend_mut().resize(w, 40);
+            let a = &mut t.a;
+            t.term.draw(|f| { crate::view::draw(f, a); }).unwrap();
+            let b = t.term.backend().buffer();
+            // Bez paska osób, który zaczyna się 24 kolumny od prawej.
+            let end = if w >= 90 { w - 24 } else { w };
+            (0..40).map(|y| (0..end).map(|x| b[(x, y)].symbol()).collect::<String>() + "\n").collect::<String>()
+        };
+        for w in [200, 100, 60, 150, 91, 89] {
+            let s = shown(&mut t, w);
+            let last = s.split("nr39").nth(1).unwrap_or_else(|| panic!("szerokość {w}:\n{s}"));
+            assert!(last.contains("koniec39"), "urwane przy szerokości {w}:\n{s}");
+            assert_eq!(last.matches("długie").count(), 14, "szerokość {w}:\n{s}");
+        }
+        // Czytane miejsce zostaje na ekranie, gdy ktoś przewinął w górę.
+        shown(&mut t, 200);
+        t.a.scroll(41);
+        let bottom = |s: &str| s.rfind("nr").map(|i| s[i..].split_whitespace().next().unwrap().to_string());
+        let before = bottom(&shown(&mut t, 200));
+        assert!(before.is_some() && before.as_deref() != Some("nr39"), "{before:?}");
+        for w in [70, 200, 120, 200] {
+            assert_eq!(bottom(&shown(&mut t, w)), before, "szerokość {w}");
         }
     }
 

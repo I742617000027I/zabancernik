@@ -1,4 +1,4 @@
-# Instalacja i aktualizacja w Windows, bez uprawnien administratora. Ustawienia i logowanie zostaja.
+# Instalacja w Windows, bez uprawnien administratora. Ustawienia i logowanie zostaja.
 # Komendy do wklejenia sa w README. Z kodu: powershell -ExecutionPolicy Bypass -File scripts\install.ps1 [okno|terminal]
 # Tylko znaki ASCII: Windows PowerShell 5.1 czyta inaczej plik lokalny i pobrany.
 param([ValidateSet('obie', 'okno', 'terminal')][string]$wersja = 'obie')
@@ -7,13 +7,6 @@ $ProgressPreference = 'SilentlyContinue'
 $repo = 'https://github.com/I742617000027I/zabancernik/releases/latest/download'
 $names = @(switch ($wersja) { 'terminal' { 'zabancernik.exe' } 'okno' { 'zabancernik-app.exe' } default { 'zabancernik.exe', 'zabancernik-app.exe' } })
 $dir = "$env:LOCALAPPDATA\Programs\Zabancernik"
-# `zabchat update` podaje swoj folder: podmieniamy tylko to, co tam jest.
-$update = [bool]$env:ZABANCERNIK_DIR
-if ($update) {
-    $dir = $env:ZABANCERNIK_DIR
-    $names = @('zabancernik.exe', 'zabancernik-app.exe' | Where-Object { Test-Path "$dir\$_" })
-    if (-not $names) { throw "Brak zabancernik.exe i zabancernik-app.exe w $dir" }
-}
 New-Item -ItemType Directory -Force $dir | Out-Null
 
 if ($PSScriptRoot -and (Test-Path "$PSScriptRoot\..\Cargo.toml")) {
@@ -56,7 +49,6 @@ if ($names -contains 'zabancernik.exe') {
     catch { Copy-Item "$dir\zabancernik.exe" "$dir\zabchat.exe" }
 }
 Remove-Item "$dir\*.exe.old*" -ErrorAction SilentlyContinue
-if ($update) { return }
 
 Write-Host 'Gotowe.'
 if ($names -contains 'zabancernik-app.exe') {

@@ -17,6 +17,7 @@ windows-registry = "0.5"
 native-tls = "0.2"
 tokio-native-tls = "0.3"
 reqwest = { version = "0.12", default-features = false, features = ["json", "gzip", "native-tls"] }
+sha2 = "0.10"
 keyring = { version = "3", features = ["windows-native"] }
 
 [target.'cfg(not(windows))'.dependencies]

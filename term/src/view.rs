@@ -887,6 +887,22 @@ fn chat(ui: &mut Ui, a: &mut App, r: Rect) {
     let width = inner.width;
     a.chat = r;
     a.lines.clear();
+    let mut keep = None;
+    if a.wide != width {
+        // Inna szerokość: wiersze układamy od nowa, ale na dole zostaje ta sama wiadomość.
+        a.wide = width;
+        let b = a.shown();
+        let mut left = b.offset;
+        for (i, x) in b.items.iter().enumerate().rev().filter(|_| b.offset > 0) {
+            let n = x.rows.as_ref().map_or(0, Vec::len);
+            if left < n {
+                keep = Some((i, left));
+                break;
+            }
+            left -= n;
+        }
+        a.bufs.iter_mut().chain(a.panel.as_mut()).for_each(|b| b.redo());
+    }
     // Wyjmujemy listę na czas rysowania, bo układ potrzebuje też reszty stanu.
     let in_panel = a.panel.is_some();
     let mut items = std::mem::take(&mut a.shown_mut().items);
@@ -900,7 +916,10 @@ fn chat(ui: &mut Ui, a: &mut App, r: Rect) {
     };
     let h = r.height as isize;
     let grown = std::mem::take(&mut a.shown_mut().grown);
-    if grown > 0 && a.shown().offset > 0 {
+    if let Some((i, left)) = keep {
+        let below: usize = (i + 1..items.len()).map(|k| rows_of(a, &mut items, k)).sum();
+        a.shown_mut().offset = below + left.min(rows_of(a, &mut items, i).saturating_sub(1));
+    } else if grown > 0 && a.shown().offset > 0 {
         let more: usize = (items.len().saturating_sub(grown)..items.len()).map(|k| rows_of(a, &mut items, k)).sum();
         a.shown_mut().offset += more;
     }
