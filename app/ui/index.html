@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<title>Żabancernik</title>
+<link rel="icon" href="logo.svg">
+<link rel="stylesheet" href="style.css">
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<header>
+  <button id="nav-btn" class="ghost narrow" data-icon="menu" aria-label="Kanały i rozmowy"><span id="nav-n" class="n" hidden></span></button>
+  <img class="logo" src="logo.svg" alt="">
+  <span id="dot" class="dot" title="Stan połączenia"></span>
+  <strong id="title">#pancernik</strong>
+  <span id="status"></span>
+  <span class="grow"></span>
+  <button id="login-btn" class="primary">Zaloguj<span class="label">&nbsp;się</span></button>
+  <button id="hot-btn" class="ghost" data-icon="flame" title="Najwyżej oceniane wiadomości (Ctrl+T)"><span class="label">Parzące wiadomości</span></button>
+  <button id="search-btn" class="ghost" data-icon="search" title="Szukaj w rozmowie (Ctrl+F)" aria-label="Szukaj w rozmowie"></button>
+  <button id="users-btn" class="ghost" data-icon="users" title="Pokaż lub ukryj listę osób" aria-label="Lista osób"><span id="count" class="label">0</span></button>
+  <button id="settings-btn" class="ghost" data-icon="gear" title="Ustawienia" aria-label="Ustawienia"></button>
+</header>
+<div id="update" role="status" hidden></div>
+<main>
+  <div id="shade"></div>
+  <nav id="buffers" aria-label="Kanały i rozmowy"></nav>
+  <div class="grip" data-side="navWidth" role="separator" aria-orientation="vertical" aria-label="Szerokość listy kanałów" title="Przeciągnij, żeby zmienić szerokość. Dwa kliknięcia przywracają." tabindex="0"></div>
+  <section id="chat">
+    <div id="pins" hidden></div>
+    <div id="logs"></div>
+    <div id="hot" hidden></div>
+    <div id="dock">
+      <button id="jump" data-icon="down" hidden><span id="jump-text">Najnowsze</span></button>
+      <div id="picker" hidden><input id="picker-q" placeholder="Szukaj emotki…"><div id="picker-list"></div></div>
+      <div id="complete" hidden></div>
+      <div id="reply" hidden><span id="reply-text"></span><button id="reply-x" class="ghost" data-icon="close" title="Anuluj odpowiedź" aria-label="Anuluj odpowiedź"></button></div>
+      <div id="files" hidden></div>
+      <form id="composer">
+        <button type="button" id="attach" class="ghost" data-icon="clip" title="Dodaj plik (możesz też wkleić lub upuścić obrazek)" aria-label="Dodaj plik"></button>
+        <textarea id="input" rows="1" autocomplete="off" spellcheck="true" lang="pl" enterkeyhint="send"></textarea>
+        <button type="button" id="poll-btn" class="ghost" data-icon="poll" title="Utwórz ankietę" aria-label="Utwórz ankietę"></button>
+        <button type="button" id="emote-btn" class="ghost" data-icon="smile" title="Emotki" aria-label="Emotki"></button>
+        <button type="submit" id="send" class="primary" data-icon="send" title="Wyślij (Enter)" aria-label="Wyślij"></button>
+        <input type="file" id="file" multiple hidden>
+      </form>
+    </div>
+  </section>
+  <div class="grip" data-side="usersWidth" role="separator" aria-orientation="vertical" aria-label="Szerokość listy osób" title="Przeciągnij, żeby zmienić szerokość. Dwa kliknięcia przywracają." tabindex="0"></div>
+  <aside id="users" aria-label="Osoby na kanale"></aside>
+</main>
+
+<dialog id="login">
+  <form method="dialog" id="login-form">
+    <h2><img class="logo" src="logo.svg" alt=""> Logowanie do Poorchat</h2>
+    <p class="hint">Hasło idzie tylko do poorchat.net i nie jest zapisywane.</p>
+    <div id="step-pass">
+      <label>Login <input id="l-name" autocomplete="username" autocapitalize="none" spellcheck="false"></label>
+      <label>Hasło <input id="l-pass" type="password" autocomplete="current-password"></label>
+    </div>
+    <div id="step-code" hidden><label>Kod z e-maila <input id="l-code" inputmode="numeric" autocomplete="one-time-code"></label></div>
+    <p id="l-err" class="error" role="alert"></p>
+    <button type="button" id="l-irc" class="mini" hidden>Dane są dobre? Zaloguj przez IRC</button>
+    <div class="row"><button type="button" id="l-cancel">Anuluj</button><button type="submit" id="l-ok" class="primary">Zaloguj</button></div>
+  </form>
+</dialog>
+
+<dialog id="settings">
+  <form method="dialog">
+    <h2>Ustawienia</h2>
+    <label>Motyw <select id="s-theme"><option value="auto">Jak w systemie</option><option value="light">Jasny</option><option value="dark">Ciemny</option><option value="black">Czarny (OLED)</option></select></label>
+    <div class="line">Kolor <span id="s-accent" role="radiogroup" aria-label="Kolor przewodni"></span></div>
+    <label>Wielkość obrazków <span><output id="s-pics-value"></output> <input id="s-pics" type="range" min="20" max="100" step="10"></span></label>
+    <label>Rozmiar tekstu <input id="s-size" type="range" min="11" max="28" title="Ctrl i + lub −, Ctrl i kółko myszy, na telefonie dwa palce"></label>
+    <label class="check"><input id="s-mono" type="checkbox"> Czcionka jak w mIRC (stała szerokość)</label>
+    <label class="check"><input id="s-time" type="checkbox"> Pokazuj godziny</label>
+    <label class="check"><input id="s-media" type="checkbox"> Rozwijaj obrazki, filmy i karty linków</label>
+    <label class="check"><input id="s-joins" type="checkbox"> Pokazuj wejścia i wyjścia</label>
+    <label class="check"><input id="s-sound" type="checkbox"> Dźwięk, gdy ktoś mnie zaczepi</label>
+    <label class="check desktop"><input id="s-notify" type="checkbox"> Dymek Windows, gdy ktoś mnie zaczepi</label>
+    <label class="check"><input id="s-updates" type="checkbox"> Szukaj nowej wersji na GitHubie</label>
+    <label>Wyróżniaj słowa <input id="s-words" placeholder="po przecinku" maxlength="300" autocomplete="off"></label>
+    <div class="row"><button type="button" id="logout">Wyloguj się</button><button class="primary">Gotowe</button></div>
+  </form>
+</dialog>
+<dialog id="poll-dlg">
+  <form method="dialog" id="poll-form">
+    <h2>Nowa ankieta</h2>
+    <label>Pytanie <input id="p-q" maxlength="200"></label>
+    <div id="p-opts"></div>
+    <p class="hint">Od 2 do 6 różnych opcji, puste są pomijane.</p>
+    <label>Wyniki widzą <select id="p-vis"><option value="public">Wszyscy</option><option value="voters_only">Tylko głosujący</option></select></label>
+    <label>Zakończenie <select id="p-end"><option value="">Bez limitu</option><option value="300">Za 5 minut</option><option value="3600">Za godzinę</option><option value="86400">Za dobę</option></select></label>
+    <p id="p-err" class="error" role="alert"></p>
+    <div class="row"><button type="button" id="p-cancel">Anuluj</button><button class="primary">Wyślij ankietę</button></div>
+  </form>
+</dialog>
+<dialog id="ask">
+  <form method="dialog">
+    <p id="ask-text"></p>
+    <div class="row"><button value="">Anuluj</button><button value="ok" class="primary">Tak</button></div>
+  </form>
+</dialog>
+<menu id="menu" hidden></menu>
+</body>
+</html>

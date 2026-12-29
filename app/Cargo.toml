@@ -1,0 +1,37 @@
+[package]
+name = "zabancernik-app"
+version.workspace = true
+description = "Własny klient czatu Poorchat (#pancernik)"
+edition.workspace = true
+rust-version.workspace = true
+
+[lib]
+name = "zabancernik_app_lib"
+crate-type = ["cdylib", "rlib"]
+
+[[bin]]
+name = "zabancernik-app"
+path = "src/main.rs"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", default-features = false, features = ["wry", "compression", "common-controls-v6"] }
+serde_json = "1"
+zabancernik-core = { path = "../core" }
+percent-encoding = "2"
+
+[target.'cfg(not(any(target_os = "android", target_os = "ios")))'.dependencies]
+tauri-plugin-single-instance = { version = "2", default-features = false }
+tauri-plugin-window-state = "2"
+open = "5"
+
+[target.'cfg(any(target_os = "android", target_os = "ios"))'.dependencies]
+tauri-plugin-opener = "2"
+
+[features]
+demo = ["zabancernik-core/demo", "tauri/devtools"]
+# Wymagane przez Tauri przy budowaniu wersji produkcyjnej (pliki UI wbudowane w exe).
+custom-protocol = ["tauri/custom-protocol"]
+default = ["custom-protocol"]

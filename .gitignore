@@ -1,0 +1,7 @@
+target/
+app/gen/schemas/
+*.keystore
+*.jks
+keystore.properties
+node_modules/
+dist/

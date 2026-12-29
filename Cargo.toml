@@ -1,0 +1,22 @@
+[workspace]
+members = ["core", "app", "term"]
+resolver = "2"
+
+[workspace.package]
+version = "0.2.0"
+edition = "2021"
+rust-version = "1.85"
+
+[profile.release]
+strip = true
+opt-level = "s"
+codegen-units = 1
+lto = true
+panic = "abort"
+
+# Szybsza kompilacja do sprawdzania zmian: cargo build --profile szybki
+[profile.szybki]
+inherits = "release"
+lto = false
+codegen-units = 16
+opt-level = 1

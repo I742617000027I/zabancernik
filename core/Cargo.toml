@@ -1,0 +1,29 @@
+[package]
+name = "zabancernik-core"
+description = "Połączenie z Poorchat: IRC, REST i logowanie (wspólne dla terminala, okna i Androida)"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tokio = { version = "1", features = ["net", "io-util", "sync", "time", "macros", "rt"] }
+url = "2"
+
+[target.'cfg(windows)'.dependencies]
+tauri-winrt-notification = "0.7"
+windows-registry = "0.5"
+native-tls = "0.2"
+tokio-native-tls = "0.3"
+reqwest = { version = "0.12", default-features = false, features = ["json", "gzip", "native-tls"] }
+keyring = { version = "3", features = ["windows-native"] }
+
+[target.'cfg(not(windows))'.dependencies]
+tokio-rustls = { version = "0.26", default-features = false, features = ["ring", "tls12"] }
+webpki-roots = "1"
+reqwest = { version = "0.12", default-features = false, features = ["json", "gzip", "rustls-tls"] }
+
+[features]
+# Zamiast prawdziwego czatu łączy się z tests/demo.mjs na tym komputerze.
+demo = []

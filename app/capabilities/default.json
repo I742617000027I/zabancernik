@@ -1,0 +1,6 @@
+{
+  "identifier": "default",
+  "description": "Główne okno: tylko nasłuch zdarzeń i komendy aplikacji",
+  "windows": ["main"],
+  "permissions": ["core:event:default"]
+}
