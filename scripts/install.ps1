@@ -32,7 +32,9 @@ if ($PSScriptRoot -and (Test-Path "$PSScriptRoot\..\Cargo.toml")) {
     foreach ($n in $names) {
         Invoke-WebRequest "$repo/$n" -OutFile "$dir\$n.new" -UseBasicParsing
         $want = (Select-String -Path $sums -Pattern "^([0-9a-f]{64}) [ *]$([regex]::Escape($n))$").Matches.Groups[1].Value
-        if (-not $want -or (Get-FileHash "$dir\$n.new" -Algorithm SHA256).Hash -ne $want) {
+        # Bez Get-FileHash: nie dziala w PowerShellu 5.1 uruchomionym z PowerShella 7.
+        $have = [BitConverter]::ToString([Security.Cryptography.SHA256]::Create().ComputeHash([IO.File]::ReadAllBytes("$dir\$n.new"))) -replace '-'
+        if (-not $want -or $have -ne $want) {
             Remove-Item "$dir\*.exe.new", $sums
             throw "Suma kontrolna pliku $n jest inna. Nic nie zmieniono."
         }
